@@ -1,0 +1,21 @@
+# meung-skill
+
+A package of agent skills distilled from real repos' agent instructions, installable with `npx skills` or by copying a skill folder into a repo.
+
+## Language
+
+**Skill**:
+One self-contained folder of agent instructions in this package, loaded by an agent when its description matches the task.
+_Avoid_: Plugin, prompt, rule
+
+**Source repo**:
+The repo whose agent instructions a Skill was distilled from.
+_Avoid_: Origin, upstream
+
+**Adopting repo**:
+A repo that installs or copies a Skill from this package.
+_Avoid_: Consumer, target repo, client
+
+**Project settings**:
+The values an Adopting repo declares in its own `AGENTS.md` to fit a Skill to that repo; a Skill falls back to its documented defaults for any setting left out.
+_Avoid_: Config, overrides, parameters
