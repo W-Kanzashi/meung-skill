@@ -9,6 +9,7 @@ Agent skills distilled from real repos' agent instructions. See [GLOSSARY.md](GL
 | Skill                                         | What it does                                                                                     | Source repo                                                             |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | [`orchestrate`](skills/orchestrate/SKILL.md)  | T3 Code only: when to delegate to child agents, to which model, review gate, limits and cleanup | bve (`dev`): `AGENTS.md` Subagents section + `docs/agents/orchestration.md` |
+| [`setup-meung-skills`](skills/setup-meung-skills/SKILL.md) | Writes a repo's Project settings for the other skills into its `AGENTS.md` (user-invoked) | —                                                                       |
 
 ## Install
 
@@ -22,22 +23,6 @@ Or copy a folder from `skills/` into the repo's `.agents/skills/` (or `.claude/s
 
 Fix a skill here, not in the installed copy: `npx skills update` overwrites installed files.
 
-## Setup per skill
+## Setup
 
-### orchestrate
-
-Paste into the adopting repo's `AGENTS.md`, then fill or drop each setting (a dropped setting takes the default listed in [`SKILL.md`](skills/orchestrate/SKILL.md#project-settings)):
-
-```md
-## Subagents
-
-When `delegate_task` is available and you hold the user's conversation, you are the orchestrator: load the `orchestrate` skill before planning any task beyond a question, and again before reporting a change done. In every other session, and always as a delegated child, do the work yourself and start subagents only when I ask.
-
-Orchestration settings:
-- Temp root: /mnt/ramdisk/<repo>
-- Skill discovery: pnpm exec intent list
-- Sensitive: authorization, tenant scoping, database migrations, money
-- Security review skill: security-audit
-```
-
-Model routing lives in [`skills/orchestrate/ROUTING.md`](skills/orchestrate/ROUTING.md) and describes this package owner's providers.
+After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code. It lists the providers and models T3 Code can delegate to, asks which to use for each role and for review, and writes the `## Subagents` section into the repo's `AGENTS.md`. Run it again to change the choices.

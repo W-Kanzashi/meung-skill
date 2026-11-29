@@ -13,35 +13,52 @@ Priorities, for the cases this skill leaves open: quality, then independence, th
 
 ## Project settings
 
-Read the `Orchestration settings:` list in the repo's `AGENTS.md` before step 1. Any setting it leaves out takes its default.
+Read the `## Subagents` section of the repo's `AGENTS.md` before step 1. `/setup-meung-skills` writes it; this is its format, shown for an example project, acme:
 
-| Setting               | Meaning                                                    | Default                                                  |
-| --------------------- | ---------------------------------------------------------- | -------------------------------------------------------- |
-| Temp root             | Folder holding one temp folder per request                 | The session's scratchpad directory                       |
-| Skill discovery       | Command a writing child runs to find the repo's skills     | None: drop that brief line                               |
-| Sensitive             | Areas that make a change [sensitive](#review-gate)         | Authorization, data scoping, migrations, money, secrets  |
-| Security review skill | Skill to name in a security-review brief                   | None                                                     |
+```md
+## Subagents
 
-Worked example (the source repo, bve):
+When `delegate_task` is available and you hold the user's conversation, you are the orchestrator: load the `orchestrate` skill before planning any task beyond a question, and again before reporting a change done. In every other session, and always as a delegated child, do the work yourself and start subagents only when I ask.
 
+Orchestration targets:
+
+| Model             | Family | `providerInstanceId` | `model`               | `options`                 |
+| ----------------- | ------ | -------------------- | --------------------- | ------------------------- |
+| Claude Opus 5.5   | Claude | `claudeAgent`        | `claude-opus-5-5`     | `effort: "medium"`        |
+| Claude Opus 5.5   | Claude | `cursor`             | `claude-opus-5-5`     | `effort: "medium"`        |
+| Claude Sonnet 5.5 | Claude | `claudeAgent`        | `claude-sonnet-5-5`   | model default             |
+| GPT 6 Luna        | GPT    | `codex`              | `gpt-6-luna`          | `reasoningEffort: "high"` |
+| GLM 5.3           | GLM    | `opencode`           | `opencode-go/glm-5.3` | `variant: "high"`         |
+
+Orchestration roles:
+
+| Role             | First choice      | Fallback          |
+| ---------------- | ----------------- | ----------------- |
+| `implementation` | GPT 6 Luna        | Claude Opus 5.5   |
+| `design`         | Claude Opus 5.5   | GPT 6 Luna        |
+| `test`           | GLM 5.3           | Claude Sonnet 5.5 |
+| `research`       | Claude Sonnet 5.5 | GLM 5.3           |
+| `general`        | Claude Sonnet 5.5 | GLM 5.3           |
+
+Orchestration review chain: GLM 5.3, GPT 6 Luna, Claude Opus 5.5
 ```
-Orchestration settings:
-- Temp root: /mnt/ramdisk/bve
-- Skill discovery: pnpm exec intent list
-- Sensitive: authorization, tenant scoping, database migrations, money
-- Security review skill: security-audit
-```
+
+- **Targets**: each row is one target. A model with several rows has several targets, tried in table order; the second target is the same model, so it is not a fallback. A Claude-only setup, one provider, works the same way.
+- **Roles**: each cell names a model from the targets table. An empty cell means no model for that slot.
+- **Review chain**: models from the targets table, in the order to try them.
+
+When the section is missing, do every part yourself, say so in the report, and suggest `/setup-meung-skills`.
 
 ## Steps
 
 1. **Plan.** Understand the request and write the plan yourself. Give each part a [role](#roles).
 2. **Decide what to delegate** with [When to delegate](#when-to-delegate), inside the [limits](#limits).
-3. **Brief and start each child** with [`BRIEF.md`](BRIEF.md), the target from [`ROUTING.md`](ROUTING.md) and the checkout from [Isolation](#isolation). Start without asking the user. Post one line per child: role, model, task. Name the provider too when the model has two targets.
+3. **Brief and start each child** with [`BRIEF.md`](BRIEF.md), the target from [Routing](#routing) and the checkout from [Isolation](#isolation). Start without asking the user. Post one line per child: role, model, task. Name the provider too when the model has several targets.
 4. **Integrate.** Read what each child returned, merge worktree branches, and resolve conflicts yourself.
 5. **Review.** Pass the [review gate](#review-gate) when the change is non-trivial.
 6. **Verify.** Run the checks that cover the change yourself (lint, typecheck, tests). A child's report that they pass is a claim; your own run is the evidence.
 7. **Clean up** with [Cleanup](#cleanup).
-8. **Report.** List every child that ran, its model and what it returned. Name the provider when the model has two targets. Mark each fallback model. List rejected review findings with their reasons. State what you verified yourself. Say "unreviewed" wherever a required review did not happen. List everything cleanup left in place.
+8. **Report.** List every child that ran, its model and what it returned. Name the provider when the model has several targets. Mark each fallback model. List rejected review findings with their reasons. State what you verified yourself. Say "same-family review" or "unreviewed" wherever the [review gate](#review-gate) calls for it. List everything cleanup left in place.
 
 Steps 1, 4, 6, 7 and 8 always stay with you.
 
@@ -58,17 +75,14 @@ Answering questions, fixing review findings and committing stay with you.
 
 ## Review gate
 
-- **Sensitive**: touches an area in the Sensitive setting.
-- **Non-trivial**: sensitive, or larger than about three files or 100 changed lines.
+A change is **non-trivial** when it is larger than about three files or 100 changed lines. Every non-trivial change gets exactly one `review` child before you report it done.
 
-Every non-trivial change gets exactly one `review` child before you report it done.
-
-- A model's **family** is its maker's line (Claude, GLM, DeepSeek, Gemini, GPT, Grok); the provider serving it does not change it. The **authors** are every model that wrote production code in the change, you included once you edit it. Test files, generated files and formatter-only edits do not count towards authorship.
-- Pick the reviewer from the review chain in [`ROUTING.md`](ROUTING.md): the first available model whose family is outside every author's.
-- Fix the findings yourself. Run one more review only when a fix touched sensitive code.
-- You may reject a finding you disagree with; report it with your reason. For a finding about sensitive code, stop and ask the user.
-- When the chain yields no reviewer, report the change as unreviewed. Your own review does not stand in for it.
-- A sensitive review the user told you to skip is still reported as unreviewed.
+- A model's **family** is its maker's line of models (Claude, GPT, Gemini, GLM, DeepSeek, and so on), as the targets table labels it; the provider serving it does not change it. The **authors** are every model that wrote production code in the change, you included once you edit it. Test files, generated files and formatter-only edits do not count towards authorship.
+- Pick the reviewer from the review chain: the first available model whose family is outside every author's.
+- When no such model is available, take the first available model in the chain that differs from every author's model, and report a "same-family review".
+- When the chain yields neither, report the change as unreviewed. Your own review does not stand in for it.
+- Fix the findings yourself. You may reject a finding you disagree with; report it with your reason.
+- A review the user told you to skip is reported as unreviewed.
 - While [children are off](#when-to-delegate), no review runs. Report every non-trivial change as unreviewed.
 
 ## Roles
@@ -77,7 +91,7 @@ Every non-trivial change gets exactly one `review` child before you report it do
 | ---------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `research`       | A report; edits nothing                         | Locating and tracing code, root cause of a bug, API facts from installed docs or the web, impact analysis, audits                                                     |
 | `implementation` | Product code where behaviour is the deliverable | Loaders, actions, domain logic, schema and migrations, jobs, queue, email, PDF, storage, bug fixes with a known cause, refactors, and the unit tests for its own code |
-| `review`         | Findings; edits nothing                         | Code review against repo standards and the spec, security review (name the Security review skill in the brief), re-checks                                             |
+| `review`         | Findings; edits nothing                         | Code review against repo standards and the spec, security review, re-checks                                                                                           |
 | `design`         | UI code where the interface is the deliverable  | Screen layout, component-library composition, restyling, motion, responsive behaviour, accessibility and contrast, video                                             |
 | `test`           | Tests and their results                         | End-to-end suites, a failing test that reproduces a bug, repairing drifted suites, running gates and browser checks                                                   |
 | `general`        | Whatever fits no other role                     | Docs prose, specs and issues, GitHub chores, dependency bumps, CI edits, mechanical renames                                                                           |
@@ -91,9 +105,9 @@ Borderline cases:
 
 ## Routing
 
-Each role's first choice, fallback and `delegate_task` targets are in [`ROUTING.md`](ROUTING.md). Options stay at the values listed there.
+Each role's first choice and fallback are in the roles table; `review` uses the review chain instead. Pass a model's target row as `target` to `delegate_task`, with its options at the listed values.
 
-A target is **unavailable** when an `orchestrator_capabilities` search misses its model id under that provider, `delegate_task` rejects it, or its child stops on a provider error (quota, auth, outage). Go to the model's next target, then the fallback, then do the work yourself, and say so in the report. Review is the exception: see the [review gate](#review-gate).
+A target is **unavailable** when an `orchestrator_capabilities` search misses its model id under that provider, `delegate_task` rejects it, or its child stops on a provider error (quota, auth, outage). Go to the model's next target, then the fallback, then do the work yourself, and say so in the report. An empty cell is skipped the same way. Review is the exception: see the [review gate](#review-gate).
 
 ## Isolation
 
@@ -129,5 +143,4 @@ Clean up once the request is finished or abandoned, before the report. While you
 
 - **Children**: `task_cancel` every child still running.
 - **Worktrees**: run `git worktree list` before starting the first worktree child; the entries that appear afterwards belong to this request. Once a child's branch is merged, run `git worktree remove <path>`, then `git branch -d <branch>`, both without `--force`: they refuse when work would be lost. On a refusal, or for work you chose not to merge, keep the worktree and list its path and branch in the report.
-- **Temporary files**: you and your children share one folder per request, `<temp root>/<request-slug>/`. Delete it.
 - **Processes**: stop the dev servers, watchers and other background processes started for the request.

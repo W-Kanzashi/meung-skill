@@ -19,3 +19,15 @@ _Avoid_: Consumer, target repo, client
 **Project settings**:
 The values an Adopting repo declares in its own `AGENTS.md` to fit a Skill to that repo; a Skill falls back to its documented defaults for any setting left out.
 _Avoid_: Config, overrides, parameters
+
+**Setup skill**:
+The Skill that writes an Adopting repo's Project settings for the package's other Skills.
+_Avoid_: Configurator, installer
+
+**Target**:
+A provider, model and options that a child agent can be started on.
+_Avoid_: CLI, agent
+
+**Model family**:
+A model maker's line of models, whichever provider serves it.
+_Avoid_: Vendor, provider
