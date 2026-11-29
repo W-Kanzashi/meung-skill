@@ -15,7 +15,7 @@ Agent skills distilled from real repos' agent instructions. See [GLOSSARY.md](GL
 With the [`skills`](https://github.com/vercel-labs/skills) CLI:
 
 ```sh
-npx skills add <owner>/meung-skill
+npx skills add W-Kanzashi/meung-skill
 ```
 
 Or copy a folder from `skills/` into the repo's `.agents/skills/` (or `.claude/skills/`).
