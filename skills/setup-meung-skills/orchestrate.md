@@ -1,15 +1,13 @@
 # Set up orchestrate
 
-Writes the `## Subagents` section in the format defined under Project settings in the orchestrate skill's `SKILL.md` (`../orchestrate/SKILL.md`). Read that format first.
+Writes the `## Subagents` section in the format defined under Project settings in the orchestrate skill's `SKILL.md` (read `../orchestrate/SKILL.md`, or load the `orchestrate` skill when it is not a sibling folder). Read that format first.
 
-1. **Check for T3 Code.** Call `orchestrator_capabilities`. When the tool is missing, stop: orchestrate needs T3 Code.
-2. **List what can run a child.** Take every provider with `canRunChildTask: true` and no constraint. Show Claude (`claudeAgent`), Antigravity, Codex and OpenCode providers first, then the rest, each with its models. A provider showing `omittedModels` has more: run `orchestrator_capabilities` with `search` for any model the user names. Leave out models whose id is `default` or whose label is "Auto": they switch makers, so the review gate cannot give them a family.
-3. **Pick targets.** The user picks the models to use. For each one:
-   - **Providers**: when several providers offer it, which ones and in what order.
-   - **Options**: each option's value, from the values `orchestrator_capabilities` allows. An option left alone is written as "model default".
-   - **Family**: infer it from the model id (`claude-*` is Claude, `gemini-*` Gemini, `gpt-*` GPT, `glm-*` GLM, and so on); ask when the id does not tell.
-
-   One provider and one family is a valid setup.
-4. **Assign roles.** For `implementation`, `design`, `test`, `research` and `general`, the user picks a first choice and a fallback from the picked models. Either may stay empty: the orchestrator then does that part itself.
-5. **Order the review chain.** The user lists picked models in the order to try them. Point out that a chain holding families outside the role models' gives cross-family reviews; a single-family chain gives "same-family review" at best.
-6. **Build the section**: the trigger line copied from the format, then the targets table, the roles table and the review chain line.
+1. **Check for T3 Code.** Call `orchestrator_capabilities`. Stop if the tool is missing (orchestrate needs T3 Code) or if zero providers have `canRunChildTask: true` and empty `constraints` (`[]`).
+2. **Re-run check.** When an existing `## Subagents` section was found, show it and ask what the user wants to change (or whether to start fresh). If they name specific edits, apply them and skip to step 5 (searching `orchestrator_capabilities` for any newly named models).
+3. **List what can run a child.** Take every provider with `canRunChildTask: true` and empty `constraints` (`[]`). Group primary drivers first by `driverKind` (`claudeAgent`, `antigravity`, `codex`, `opencode`), then the rest, showing both `displayName` and `providerInstanceId`. Leave out models whose `id` is `default` or whose `label` is `"Auto"`: they switch makers, so the review gate cannot give them a family. When a model has no `label`, show its `id` (or a readable name derived from it). For providers with `omittedModels > 0` and a large catalog, summarize how many more models exist instead of dumping arbitrary alphabetical slices, and invite the user to name models to search.
+4. **Pick models.** The user picks the models (and providers, when several offer a model) to use; run `orchestrator_capabilities` with `search` for any omitted model they name.
+5. **Propose a complete draft.** In one shot, propose:
+   - **Targets table**: one row per `(providerInstanceId, model)` in preference order. Infer `Family` from the model id (`claude-*` is Claude, `gemini-*` Gemini, `gpt-*` GPT, `glm-*` GLM, and so on); ask when unclear. Set `options` per target row from the values `orchestrator_capabilities` allows: list only options that differ from the model default as comma-separated `key: value` pairs, or write `model default` when all options stay at default. One provider and one family is a valid setup.
+   - **Roles table**: first choice and fallback from the picked models for `implementation`, `design`, `test`, `research` and `general`. Either slot may stay empty: the orchestrator then does that part itself.
+   - **Review chain**: picked models in the order to try them. Point out that a chain holding families outside the role models' gives cross-family reviews; a single-family chain gives "same-family review" at best.
+6. **Adjust and build the section.** Apply any changes the user asks for, then output the trigger line copied from the format, followed by the targets table, the roles table and the review chain line.
