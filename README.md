@@ -25,4 +25,4 @@ Fix a skill here, not in the installed copy: `npx skills update` overwrites inst
 
 ## Setup
 
-After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code. It lists the providers and models T3 Code can delegate to, asks which to use for each role and for review, and writes the `## Subagents` section into the repo's `AGENTS.md`. Run it again to change the choices.
+After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code. It lists the providers and models T3 Code can delegate to, asks which to use for each role and for review, writes a short `## Subagents` trigger into `AGENTS.md` (and/or `CLAUDE.md`), and writes the tables into `.agents/orchestrate.md`. Run it again to change the choices.

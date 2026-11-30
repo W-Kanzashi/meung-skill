@@ -17,7 +17,7 @@ A repo that installs or copies a Skill from this package.
 _Avoid_: Consumer, target repo, client
 
 **Project settings**:
-The values an Adopting repo declares in its own `AGENTS.md` to fit a Skill to that repo; a Skill falls back to its documented defaults for any setting left out.
+The values an Adopting repo declares in its own `AGENTS.md` (or `.agents/` files) to fit a Skill to that repo; a Skill falls back to its documented defaults for any setting left out.
 _Avoid_: Config, overrides, parameters
 
 **Setup skill**:

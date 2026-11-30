@@ -13,22 +13,30 @@ Priorities, for the cases this skill leaves open: quality, then independence, th
 
 ## Project settings
 
-Read the `## Subagents` section of the repo's `AGENTS.md` (or `CLAUDE.md` when `AGENTS.md` is missing) before step 1. `/setup-meung-skills` writes it; this is its format, shown for an example project, acme:
+Read `.agents/orchestrate.md` before step 1 (fall back to an inline `## Subagents` section in `AGENTS.md` or `CLAUDE.md` if `.agents/orchestrate.md` does not exist). `/setup-meung-skills` writes a short trigger into `AGENTS.md` (so delegated children only read two lines) and the tables into `.agents/orchestrate.md` (which only the orchestrator reads).
+
+Trigger in `AGENTS.md` (or `CLAUDE.md`):
 
 ```md
 ## Subagents
 
-When `delegate_task` is available and you hold the user's conversation, you are the orchestrator: load the `orchestrate` skill before planning any task beyond a question, and again before reporting a change done. In every other session, and always as a delegated child, do the work yourself and start subagents only when I ask.
+When `delegate_task` is available and you hold the user's conversation, you are the orchestrator: load the `orchestrate` skill and read `.agents/orchestrate.md` before planning any task beyond a question, and again before reporting a change done. In every other session, and always as a delegated child, do the work yourself and start subagents only when I ask.
+```
+
+Settings in `.agents/orchestrate.md`, shown for an example project, acme:
+
+```md
+# Orchestrate
 
 Orchestration targets:
 
-| Model             | Family | `providerInstanceId` | `model`               | `options`                 |
-| ----------------- | ------ | -------------------- | --------------------- | ------------------------- |
-| Claude Opus 5.5   | Claude | `claudeAgent`        | `claude-opus-5-5`     | `effort: "medium"`        |
-| Claude Opus 5.5   | Claude | `cursor`             | `claude-opus-5-5`     | `effort: "medium"`        |
-| Claude Sonnet 5.5 | Claude | `claudeAgent`        | `claude-sonnet-5-5`   | model default             |
-| GPT 6 Luna        | GPT    | `codex`              | `gpt-6-luna`          | `reasoningEffort: "high"` |
-| GLM 5.3           | GLM    | `opencode`           | `opencode-go/glm-5.3` | `variant: "high"`         |
+| Model             | Family | `providerInstanceId` | `model`               | `options`                          |
+| ----------------- | ------ | -------------------- | --------------------- | ---------------------------------- |
+| Claude Opus 5.5   | Claude | `claudeAgent`        | `claude-opus-5-5`     | `effort: "medium"`                 |
+| Claude Opus 5.5   | Claude | `cursor`             | `claude-opus-5-5`     | `effort: "medium"`                 |
+| Claude Sonnet 5.5 | Claude | `claudeAgent`        | `claude-sonnet-5-5`   | model default (`effort: "medium"`) |
+| GPT 6 Luna        | GPT    | `codex`              | `gpt-6-luna`          | `reasoningEffort: "high"`          |
+| GLM 5.3           | GLM    | `opencode`           | `opencode-go/glm-5.3` | `variant: "high"`                  |
 
 Orchestration roles:
 
@@ -43,11 +51,11 @@ Orchestration roles:
 Orchestration review chain: GLM 5.3, GPT 6 Luna, Claude Opus 5.5
 ```
 
-- **Targets**: each row is one target (`providerInstanceId` + `model` + `options`). A model with several rows has several targets, tried in table order; the second target is the same model, so it is not a fallback. List only options that differ from the model default as comma-separated `key: value` pairs (e.g. `effort: "medium", fastMode: true`), or write `model default` when all options stay at default. A Claude-only setup, one provider, works the same way.
+- **Targets**: each row is one target (`providerInstanceId` + `model` + `options`). A model with several rows has several targets, tried in table order; the second target is the same model, so it is not a fallback. List only options that differ from the model default as comma-separated `key: value` pairs (e.g. `effort: "medium", fastMode: true`), or write `model default` — optionally with its default reasoning level in parentheses, e.g. `model default (effort: "medium")`, which is informational and means pass no `options` override. A Claude-only setup, one provider, works the same way.
 - **Roles**: each cell names a model from the targets table. An empty cell means no model for that slot.
 - **Review chain**: models from the targets table, in the order to try them.
 
-When the section is missing, do every part yourself, say so in the report, and suggest `/setup-meung-skills`.
+When `.agents/orchestrate.md` (and any inline `## Subagents` tables) is missing, do every part yourself, say so in the report, and suggest `/setup-meung-skills`.
 
 ## Steps
 
