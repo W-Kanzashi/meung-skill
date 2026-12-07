@@ -1,6 +1,6 @@
 ---
 name: setup-meung-skills
-description: Write this repo's Project settings for installed meung-skill skills into its AGENTS.md. Run once per repo, and again to change them.
+description: Write this repo's Project settings for installed meung-skill skills, as a short trigger in its AGENTS.md or CLAUDE.md plus skill-specific files such as .agents/orchestrate.md. Run once per repo, and again to change them.
 disable-model-invocation: true
 ---
 
