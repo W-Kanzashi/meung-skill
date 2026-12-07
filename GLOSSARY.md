@@ -25,9 +25,29 @@ The Skill that writes an Adopting repo's Project settings for the package's othe
 _Avoid_: Configurator, installer
 
 **Target**:
-A provider, model and options that a child agent can be started on.
+A provider, model and options that a Child can be started on.
 _Avoid_: CLI, agent
 
 **Model family**:
 A model maker's line of models, whichever provider serves it.
 _Avoid_: Vendor, provider
+
+**Orchestrator**:
+The agent that holds the user's conversation, plans the request and starts Children for its parts.
+_Avoid_: Parent, main agent, lead
+
+**Child**:
+An agent the Orchestrator starts on a Target to do one part of a request.
+_Avoid_: Worker, helper
+
+**Role**:
+The kind of work a Child is given, which sets its deliverable and the models it is routed to.
+_Avoid_: Job type, persona, specialty
+
+**Review gate**:
+The review a non-trivial change goes through before it is reported done, by a Child preferably outside every Author's Model family.
+_Avoid_: Approval, sign-off, QA
+
+**Author**:
+A model that wrote production code merged into a change.
+_Avoid_: Contributor, owner

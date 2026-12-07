@@ -6,7 +6,8 @@ A child receives its brief and nothing else from this conversation.
 Role: <role>
 Goal: <one sentence: what must be true when you finish>
 Why: <what the result feeds into>
-Start here: <files, directories, commands; for review, include the diff scope (`git diff` plus `git status` for untracked files) and the spec or acceptance criteria to check against>
+Focus: <only for split or duplicate children: the part, sub-question or review focus that is yours>
+Start here: <files, directories, commands; for review, include the diff scope (`git diff <base>`, where `<base>` is the commit recorded before the first child, plus `git status` for untracked files) and the spec or acceptance criteria to check against>
 Constraints:
 - You are a delegated child. Do the work yourself and start no subagents.
 - [research, review] Edit no files.
@@ -23,3 +24,4 @@ Stop and report instead of continuing when: <conditions>
 - `research`: the answer, with `path:line` evidence, and what stayed unverified.
 - `review`: findings, each with location, problem, severity and suggested fix.
 - Writing roles: files changed, commands run with their results, and anything left undone.
+- `general` drafting a spec or an issue: the full draft text (title, body, labels), returned and not posted.
