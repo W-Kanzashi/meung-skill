@@ -9,7 +9,7 @@ Agent skills distilled from real repos' agent instructions. See [GLOSSARY.md](GL
 | Skill                                                      | What it does                                                                                                                                     | Source repo                                                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | [`orchestrate`](skills/orchestrate/SKILL.md)               | T3 Code only: when to delegate to child agents, to which model, review gate, limits and cleanup                                                  | bve (`dev`): `AGENTS.md` Subagents section + `docs/agents/orchestration.md` |
-| [`setup-meung-skills`](skills/setup-meung-skills/SKILL.md) | Writes a repo's Project settings for the other skills: a short trigger in `AGENTS.md` / `CLAUDE.md` plus `.agents/orchestrate.md` (user-invoked) | —                                                                           |
+| [`setup-meung-skills`](skills/setup-meung-skills/SKILL.md) | Writes a repo's Project settings for the other skills: a short trigger in `AGENTS.md` / `CLAUDE.md` (or local-only `CLAUDE.local.md`) plus `.agents/orchestrate.md` (user-invoked) | —                                                                           |
 
 ## Install
 
@@ -25,4 +25,4 @@ Fix a skill here, not in the installed copy: `npx skills update` overwrites inst
 
 ## Setup
 
-After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code. It lists the providers and models T3 Code can delegate to, asks which to use for each role and for review, writes a short `## Subagents` trigger into `AGENTS.md` (and/or `CLAUDE.md`), and writes the tables into `.agents/orchestrate.md`. Run it again to change the choices.
+After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code. It lists the providers and models T3 Code can delegate to, asks which to use for each role and for review, writes a short `## Subagents` trigger into `AGENTS.md` (and/or `CLAUDE.md`), and writes the tables into `.agents/orchestrate.md`. Choose **local** to keep them off the repo: the trigger goes into `CLAUDE.local.md` (Claude Code only) and both files are listed in `.git/info/exclude`. Run it again to change the choices.
