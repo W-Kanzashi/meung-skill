@@ -13,9 +13,9 @@ Priorities, for the cases this skill leaves open: quality, then independence, th
 
 ## Project settings
 
-Read `.agents/orchestrate.md` before step 1 (fall back to an inline `## Subagents` section in `AGENTS.md` or `CLAUDE.md` if `.agents/orchestrate.md` does not exist). `/setup-meung-skills` writes a short trigger into `AGENTS.md` (so delegated children only read two lines) and the tables into `.agents/orchestrate.md` (which only the orchestrator reads).
+Read `.agents/orchestrate.md` before step 1 (fall back to an inline `## Subagents` section in `AGENTS.md`, `CLAUDE.md` or `CLAUDE.local.md` if `.agents/orchestrate.md` does not exist). `/setup-meung-skills` writes a short trigger into `AGENTS.md` (so delegated children only read two lines) and the tables into `.agents/orchestrate.md` (which only the orchestrator reads).
 
-Trigger in `AGENTS.md` (or `CLAUDE.md`):
+Trigger in `AGENTS.md` (or `CLAUDE.md`, or `CLAUDE.local.md` for a local-only setup):
 
 ```md
 ## Subagents
