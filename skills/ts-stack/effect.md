@@ -40,7 +40,3 @@ The patch replaces files in `node_modules` only, and leaves pnpm's shared store 
   ```
 
 `tsc` reports a renamed diagnostic as `deprecatedRuleName`, and that alone makes `next build` fail. Rename it in `tsconfig.effect.json` when it appears.
-
-## Extra defect to prove
-
-`Effect.gen(function* () { return yield* Effect.succeed(1); })` in each package that extends `tsconfig.effect.json`: `typecheck` must report `effect(unnecessaryEffectGen)`.
