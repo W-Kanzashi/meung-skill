@@ -11,3 +11,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Testing skills
+
+Run `pnpm run check` before you report a change as done. After adding or changing a skill, try it with a fresh agent. See `docs/agents/testing-skills.md`.
