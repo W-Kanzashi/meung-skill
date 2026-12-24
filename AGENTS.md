@@ -14,4 +14,4 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ### Testing skills
 
-Read `docs/agents/testing.md` before changing a skill's script or templates, or testing what Claude Code loads.
+Run `pnpm run check` before you report a change as done. After adding or changing a skill, try it with a fresh agent. Read `docs/agents/testing-skills.md` before you test a skill, change its script or templates, or measure what Claude Code loads.
