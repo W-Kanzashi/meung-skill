@@ -17,6 +17,7 @@ Priorities, for the cases this skill leaves open: quality, then independence, th
 2. **Decide what to delegate** with [When to delegate](#when-to-delegate), inside the [limits](#limits). Done when every part is assigned to a child or to you.
 3. **Brief and start each child** without asking the user.
    - Before the first child of a request, record the base commit (`git rev-parse HEAD`) and any uncommitted changes already there. Review briefs scope the diff from that commit and name those changes, so the reviewer skips them.
+   - Each time you start children, reviewers included, check the [quota](#quota) first.
    - Write the brief from [`BRIEF.md`](BRIEF.md) and take the target from [Routing](#routing).
    - Post one line per child: role, model, task.
 4. **Integrate.** Read what each child returned, merge worktree branches, and resolve conflicts yourself. After each `research` or `review` child, run `git status` to confirm it edited nothing; edits no writing child accounts for are work off its brief ([Failures](#failures)).
@@ -25,7 +26,7 @@ Priorities, for the cases this skill leaves open: quality, then independence, th
 7. **Clean up** with [Cleanup](#cleanup).
 8. **Report** every item in [Report](#report).
 
-Steps 1, 4, 5, 7 and 8 always stay with you.
+Steps 1, 4, 5, 7 and 8 always stay with you. When parts are written at once, each part goes through steps 4 and 6 as it finishes, in the order [`PARALLEL.md`](PARALLEL.md) gives.
 
 ## Project settings
 
@@ -34,6 +35,7 @@ Read `.agents/orchestrate.md`. If it does not exist, use the tables inline under
 - **Targets**: each row is one target (`providerInstanceId` + `model` + `options`). A model with several rows has several targets, tried in table order.
 - **Roles**: the first-choice and fallback model for each role.
 - **Review chain**: the models that review, in the order to try them.
+- **Commits**: `Orchestration commits: allowed` lets you and your children make the local commits, branches and merges that parallel writing needs. Without that line, commits are allowed only when the user says so in this request. Pushing is never covered.
 
 An empty cell in the roles table means no model for that slot. A role cell or review-chain entry naming a model absent from the targets table counts as an empty slot.
 
@@ -47,7 +49,11 @@ To write or repair settings by hand, follow the format in [`SETTINGS.md`](SETTIN
 - **Research**: goes to a child only when the plan depends on an answer that needs wide reading (more than a handful of files, or docs outside the repo). Narrower research stays with you, as does the reading you need to plan and to write a brief.
 - **Yours**: answering questions, fixing review findings, committing.
 
-Each part gets one child, in `isolation: "shared"`, and writing children run one after another. Read [`PARALLEL.md`](PARALLEL.md) before you go beyond that: splitting one role's work across several children, running writing children at once, or putting several children on the same task.
+Each part gets one child, in `isolation: "shared"`, and writing children run one after another. Three cases differ; read [`PARALLEL.md`](PARALLEL.md) before starting any child in them:
+
+- **Two or more writing parts, with [commits allowed](#project-settings)**: independent parts are written at once, and each is reviewed as soon as it finishes.
+- **`research` or `review` split** across several children.
+- **Several children on the same task.**
 
 When a user-invoked skill starts its own subagents (such as `/code-review` or an implement-a-spec skill), read [`DELEGATING-SKILLS.md`](DELEGATING-SKILLS.md) before starting any of them.
 
@@ -77,25 +83,43 @@ Take the model from the roles table, or from the review chain for `review` (see 
 
 Always pass `options`, written as an object: `effort: "medium", fastMode: false` becomes `{"effort": "medium", "fastMode": false}`, and an empty cell becomes `{}`. Left out, the child inherits your own options, not the model default.
 
-A target is **unavailable** when an `orchestrator_capabilities` search misses its model id under that provider, `delegate_task` rejects it, or its child stops on a provider error (quota, auth, outage). A model missing from an unscoped `orchestrator_capabilities` call may still be available: search for it.
+A target is **unavailable** when its [quota](#quota) is exhausted, an `orchestrator_capabilities` search misses its model id under that provider, `delegate_task` rejects it, or its child stops on a provider error (quota, auth, outage). A model missing from an unscoped `orchestrator_capabilities` call may still be available: search for it.
 
 When a target is unavailable, go to the model's next target (the same model, so not a fallback), then the role's fallback, then do the work yourself. Skip an empty slot the same way. `review` follows the review gate instead.
 
+## Quota
+
+Run `node <this skill's folder>/quota.mjs <providerInstanceId>...` with every provider you may use next, fallbacks included (for a review, the providers of the review chain). It prints how much of each usage limit is spent. `orchestrator_capabilities` lists exhausted providers as usable, so this is the only warning before a child fails.
+
+- A target is **exhausted** when a limit covering its model has reached the target's `Quota stop`: 95% used when the cell is empty or the column is missing.
+- A limit whose id or label names a group of models (`gemini-weekly`, "Claude and GPT weekly", "Fable") covers that group only; one that names no group covers every model of the provider. When you cannot tell whether a limit covers the model, assume it does not.
+- With no quota data, or when the script cannot run, start the child as usual.
+- When a child stops on a usage limit, every target under that limit is exhausted until it resets, whatever the script prints.
+
 ## Limits
 
-- Three children running at once and six per request, all roles combined. Every child that started work counts, retries included; a child that stopped on a provider error does not. When the plan needs more, stop and ask the user, who can raise either limit.
+- Three children running at once and twelve per request, all roles combined. Every child that started work counts, retries included; a child that stopped on a provider error does not.
+- When the work needs more, ask the user to raise the limit, saying how many more children and what for. Children already running carry on; start none beyond the limit until the user agrees.
 - Children start no children.
 - Only you push, open pull requests or touch GitHub. A `general` child drafts the text of specs and issues; you post them.
 
 ## Failures
 
-A child fails when it ends without its deliverable or returns work off its brief. Read its diff, then give it one retry on the same target with a sharper brief. In `isolation: "shared"`, first revert broken edits, or keep useful partial work and tell the retry child which uncommitted files it may overwrite. After that, do the work yourself.
+A child fails when it ends without its deliverable or returns work off its brief. Read its diff, then give it one retry on the same target:
 
-A provider error is not a failure of the child. It makes the target [unavailable](#routing): move on without a retry.
+- **Its work is worth keeping**: continue the same child with `t3_thread_send` on its thread, saying what is missing or wrong. It keeps its context and its checkout.
+- **It misunderstood the task**: start a new child with a sharper brief, since the old context carries the mistake forward. In `isolation: "shared"`, revert the broken edits first; in a worktree, leave the old branch unmerged.
+
+After that, do the work yourself.
+
+A provider error is not a failure of the child. It makes the target [unavailable](#routing): move on to the next one, with the retry still unused. Hand useful partial work to the new child in its brief:
+
+- In `isolation: "shared"`, name the uncommitted files it may overwrite.
+- In a worktree, commit the partial work on the stopped child's branch, and tell the new child to merge that branch before it starts.
 
 ## Review gate
 
-A change is **non-trivial** when it changes more than three files, or more than 100 changed lines, or touches a risky area at any size, namely auth, permissions, migrations, payments or deletion of data. Every non-trivial change gets a review before you report it done: one `review` child, or one per focus when you split the review.
+A change is **non-trivial** when it changes more than three files, or more than 100 changed lines, or touches a risky area at any size, namely auth, permissions, migrations, payments or deletion of data. Every non-trivial change gets a review before you report it done: one `review` child, one per part when parts are written at once, or one per focus when you split the review.
 
 A model's **family** is its maker's line of models (Claude, GPT, Gemini, GLM, DeepSeek, and so on), as the targets table labels it, whichever provider serves it. The **authors** are every model that wrote production code merged into the change, you included once you edit it (including for a re-check). Test files, generated files and formatter-only edits do not count towards authorship; when no production code changed, the models that wrote the changed files are the authors instead.
 
@@ -124,6 +148,7 @@ Cover each item that applies:
 - Every child that ran: its model, marked when it is a fallback, and what it returned.
 - What you verified yourself.
 - The review status when it is "same-family review" or "unreviewed", and each rejected finding with your reason.
+- Each target skipped as exhausted, with the time its limit resets.
 - Work you did yourself because a target was unavailable or a child failed.
 - Each settings slot left empty because its model is absent from the targets table.
 - Everything left in place: unmerged competing implementations, and the path and branch of each worktree you kept.

@@ -28,6 +28,10 @@ _Avoid_: Configurator, installer
 A provider, model and options that a Child can be started on.
 _Avoid_: CLI, agent
 
+**Quota stop**:
+The share of a usage limit already spent at which a Target is skipped.
+_Avoid_: Threshold, cutoff
+
 **Model family**:
 A model maker's line of models, whichever provider serves it.
 _Avoid_: Vendor, provider
