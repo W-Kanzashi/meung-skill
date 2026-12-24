@@ -2,7 +2,7 @@
 
 App Router, Tailwind, Varlock's integration, and shadcn in the `base-lyra` style. In a repo that already has a Next.js app, skip the generators and apply only the configuration.
 
-Before you start, ask for shadcn's **base colour** (neutral, stone, zinc, mauve, olive, mist or taupe) and **icon set** (lucide or phosphor).
+Ask for these along with the questions in step 2: shadcn's **base colour** (neutral, stone, zinc, mauve, olive, mist or taupe) and **icon set** (lucide or phosphor).
 
 ## Generate
 
@@ -14,12 +14,13 @@ npx create-next-app@<version> <dir> --ts --app --tailwind --import-alias "@/*" -
 
 - Remove `eslint`, `eslint-config-next`, `eslint.config.mjs` and the `lint` script from the app.
 - With Nx, delete the app's `.gitignore`, `pnpm-workspace.yaml` and `packageManager`: the root owns them, and a nested workspace file detaches the app from the repo. Move its `allowBuilds` entries to the root, except those for packages that left with ESLint (`unrs-resolver`).
+- With Bun, delete `ignoreScripts` and `trustedDependencies` from the app's `package.json`: the build works without those install scripts.
 - Pin the versions, which the generator leaves as ranges, some of them old majors.
 - Add `.next/`, `out/` and `next-env.d.ts` to the root `.gitignore`.
 
 ## Configure
 
-- **`tsconfig.json`**: copy `files/tsconfig.next.json`. Without Nx, extend `./tsconfig.base.json`.
+- **`tsconfig.json`**: copy `files/tsconfig.next.json`. Without Nx, extend `./tsconfig.base.json`. With Effect, `extends` and `plugins` both change: see [`effect.md`](effect.md).
 - **Scripts**: `dev`, `build` and `start` as generated, and `typecheck` becomes `next typegen && tsc -p .`.
 - **Varlock**: add `varlock` and `@varlock/nextjs-integration`, and wrap the config. Next.js loads env through the integration, so its scripts do not use `varlock run`.
 
@@ -73,4 +74,4 @@ Add `shadcn` to the app and install, so that a failing install does not hide beh
 <pm exec> shadcn migrate icons --from phosphor --to lucide --yes
 ```
 
-Skip a migration when the preset's own choice (neutral, phosphor) is the one wanted. Check `components.json` afterwards for `base-lyra`, the colour and the icon set. After moving to lucide, remove `@phosphor-icons/react`, which the migration leaves behind. shadcn adds dependencies as ranges: pin them.
+If `init` fails, delete the `components.json` it leaves behind before trying again. Skip a migration when the preset's own choice (neutral, phosphor) is the one wanted. Check `components.json` afterwards for `base-lyra`, the colour and the icon set. After moving to lucide, remove `@phosphor-icons/react`, which the migration leaves behind. shadcn adds dependencies as ranges: pin them.
