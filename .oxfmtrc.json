@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // Scripts, JSON and YAML only: padding a Markdown table rewrites every row on each edit.
+  "ignorePatterns": ["**/*.md", "pnpm-lock.yaml"]
+}

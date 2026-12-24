@@ -1,0 +1,18 @@
+{
+  "name": "meung-skill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "skills:check": "node scripts/check-skills.mjs",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run skills:check"
+  },
+  "devDependencies": {
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

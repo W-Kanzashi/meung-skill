@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // The rules this repo ships in ts-stack.
+  "extends": ["./skills/ts-stack/files/oxlintrc.json"],
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true
+  }
+}
