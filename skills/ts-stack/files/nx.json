@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "neverConnectToCloud": true,
+  "analytics": false,
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/tsconfig.effect.json"]
+  },
+  "targetDefaults": {
+    "env:check": {
+      "cache": false
+    },
+    "typecheck": {
+      "cache": true,
+      "dependsOn": ["env:check"],
+      "inputs": ["default", "^default"]
+    },
+    "test": {
+      "cache": true,
+      "dependsOn": ["env:check"],
+      "inputs": ["default", "^default"]
+    },
+    "build": {
+      "cache": false,
+      "dependsOn": ["env:check"]
+    }
+  }
+}
