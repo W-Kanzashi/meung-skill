@@ -29,7 +29,7 @@ The repo is one of:
 Ask these in one message, each with your recommendation, skipping what step 1 settled:
 
 1. **Package manager**: Bun or pnpm. A repo already on one keeps it. For npm or Yarn, ask which of the two to move to; if the user wants neither, stop here with nothing changed.
-2. **Layers**: Nx monorepo, Next.js with shadcn, Effect; any combination, or none. Nx is the only way this skill creates a monorepo: without it, a new repo is a single package. Existing workspaces without Nx are fine as they are.
+2. **Layers**: Nx monorepo, Next.js with shadcn, Effect; any combination, or none. Nx is the only way this skill creates a monorepo: without it, a new repo is a single package. Existing workspaces without Nx are fine as they are. With Next.js, add the two questions at the top of [`nextjs.md`](nextjs.md).
 3. **Test runner**: ask only for Bun without Effect: Vitest (recommended) or `bun test`. Everything else uses Vitest. A runner that already works stays.
 4. **Where `check` runs**: Lefthook pre-push hook, GitHub Actions, both (recommended: hooks can be skipped), or neither.
 
@@ -75,7 +75,7 @@ With the Next.js Layer in an empty repo, run its generator first ([`nextjs.md`](
 
 Also write:
 
-- **`tsconfig.json`**: extends the base, sets `types` to `["bun"]` or `["node"]` with the matching `@types` package, and includes `src` and `*.ts`, which covers `env.d.ts` and root config files.
+- **`tsconfig.json`**: extends the base, sets `types` to `["bun"]` for code that Bun itself runs and `["node"]` for everything else, Next.js and shared packages included, with the matching `@types` package, and includes `src` and `*.ts`, which covers `env.d.ts` and root config files.
 - **`.gitignore`**: `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo`, `.env`, `.env.*`, `!.env.schema`, and `env.d.ts`, which Varlock generates. If git already tracks a real `.env` file, tell the user: its secrets are in the history and need rotating.
 - **`.node-version`**: the exact version of the newest Node LTS from `https://nodejs.org/dist/index.json`, for Bun repos too, because Vitest, oxlint and Varlock run on Node.
 - **`package.json`**: `"private": true`, `packageManager`, `"type": "module"`, and the scripts below. In an existing repo without `"type": "module"`, leave it out: it changes how files are built and loaded, and `check` does not notice when that breaks the app.

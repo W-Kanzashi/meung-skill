@@ -12,6 +12,13 @@ Versions used by more than one package go in the workspace catalog (`workspaces.
 
 An empty repo gets one package in `packages/` with a function and its test, and any app imports that function, so that the graph has an edge to prove. Moving an existing single package into `apps/` moves application code, so it needs its own approval.
 
+**Bun**: add this under `[install]` in `bunfig.toml` before the first install:
+
+```toml
+# Bun's default for workspaces fails with EEXIST on every install after the first (1.4.2, Windows).
+linker = "hoisted"
+```
+
 ## Files
 
 Copy `files/nx.json` to the root. Add `.nx/` to `.gitignore`.
