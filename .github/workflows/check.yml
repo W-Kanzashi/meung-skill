@@ -1,9 +1,9 @@
 name: Check
 
 on:
-  pull_request:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # `main` requires this job by name, once per OS.
   check:
     strategy:
       fail-fast: false
@@ -22,11 +23,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      # Reads the pnpm version from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-      - name: Scripts parse and links resolve
-        run: node tests/static.mjs
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
       - name: guest-repo scenarios
         if: ${{ !cancelled() }}
         run: node tests/guest-repo/scenarios.mjs --out guest-repo-scenarios.html
