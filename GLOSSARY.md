@@ -24,6 +24,14 @@ _Avoid_: Config, overrides, parameters
 The Skill that writes an Adopting repo's Project settings for the package's other Skills.
 _Avoid_: Configurator, installer
 
+**Stack**:
+The tools and configuration this package installs in an Adopting repo: a core every repo gets, plus the Layers chosen for it.
+_Avoid_: Toolchain, boilerplate, template
+
+**Layer**:
+An optional part of the Stack, chosen per Adopting repo and added on top of the core.
+_Avoid_: Module, preset, add-on
+
 **Target**:
 A provider, model and options that a Child can be started on.
 _Avoid_: CLI, agent
