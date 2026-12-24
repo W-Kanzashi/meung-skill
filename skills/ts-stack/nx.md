@@ -50,7 +50,3 @@ Skip the override once `versions.mjs nx typescript` shows a peer range that incl
 ## Replacing Turborepo
 
 If approved: turn each task in `turbo.json` into a `targetDefaults` entry (`env` becomes `{ "env": "NAME" }` in `inputs`; `outputs` need `{projectRoot}/` in front), then remove `turbo`, `turbo.json` and `.turbo`. A task that reads an environment variable must list it in `inputs`, or Nx reuses a result made with another value.
-
-## Extra defect to prove
-
-With the cache warm, change the parameter type of the shared function. `typecheck` must fail in the package that calls it.

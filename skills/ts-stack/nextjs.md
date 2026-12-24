@@ -74,8 +74,3 @@ Add `shadcn` to the app and install, so that a failing install does not hide beh
 ```
 
 Skip a migration when the preset's own choice (neutral, phosphor) is the one wanted. Check `components.json` afterwards for `base-lyra`, the colour and the icon set. After moving to lucide, remove `@phosphor-icons/react`, which the migration leaves behind. shadcn adds dependencies as ranges: pin them.
-
-## Extra defects to prove
-
-- `<img src="/a.png" />` in a component: `lint` must report both `jsx-a11y` and `nextjs` rules.
-- `build` must pass, and print `loaded by varlock`.

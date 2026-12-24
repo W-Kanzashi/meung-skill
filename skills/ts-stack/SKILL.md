@@ -93,7 +93,7 @@ Also write:
 
 The order matters: `env:check` writes the `env.d.ts` that `typecheck` reads. In an existing repo keep script names that others rely on, and make `check` call them.
 
-**Varlock** loads all env. `varlock run` starts the app and the tests, and code reads typed values with `import { ENV } from "varlock/env"`; without `varlock run`, reading `ENV` throws. `varlock` is a dependency, not a dev dependency. In a repo that has `.env` files, `varlock init --agent` drafts the schema; mark each secret `@sensitive`. If an existing app reads no env of its own, leave Varlock out, along with `env:check`, `varlock run` and the env defect in step 9.
+**Varlock** loads all env. `varlock run` starts the app and the tests, and code reads typed values with `import { ENV } from "varlock/env"`; without `varlock run`, reading `ENV` throws. `varlock` is a dependency, not a dev dependency. In a repo that has `.env` files, `varlock init --agent` drafts the schema; mark each secret `@sensitive`. If an existing app reads no env of its own, leave Varlock out, along with `env:check` and `varlock run`.
 
 **Bun**: write `bunfig.toml`. The age limit applies the one-day rule to indirect dependencies too:
 
@@ -138,24 +138,20 @@ Leave out the second line when nothing is held back. The rules themselves live i
 
 Run `format` (in an existing repo, only if the user chose to format now), then `check`: it must pass. In an existing repo, failures that were there before this run are allowed; list them separately in the report.
 
-Then add each defect on its own, run `check`, and confirm that it fails **because of that defect**:
+Then run [`prove.mjs`](prove.mjs) in the root of the repo, with `--hook` if the hook was chosen:
 
-| Defect                                            | Fails in       |
-| ------------------------------------------------- | -------------- |
-| `const probe: number = "x"`                       | `typecheck`    |
-| `value == 1`                                      | `lint`         |
-| a promise that is neither awaited nor handled     | `lint`         |
-| correct code, badly spaced                        | `format:check` |
-| `expect(1).toBe(2)`                               | `test`         |
-| a value the schema rejects, in a new `.env.local` | `env:check`    |
+```sh
+node <this skill's folder>/prove.mjs --hook
+```
 
-The unhandled promise shows that type-aware linting is on. If the repo has its own `.env.local`, test the env check with a shell variable instead. Layers add their own defects to this list. When `check` stops at an earlier failure that was already there, run the script in the right column directly.
+It adds defects in new files, confirms that `check` fails because of each one, and removes them again: type errors, `==`, an unhandled promise (which shows that type-aware linting is on), bad spacing, failing tests and a rejected env value, plus those of the Layers it finds. With Next.js it also runs `build`. Add `--known-failures` when `check` was already failing before this run.
 
-If the hook was chosen, run `git hook run pre-push` with one defect in place: it must fail.
+- **`FAIL`**: the defect got through. Fix the configuration and run it again. A rule the user chose to enable later is the one failure to expect; name it in the report.
+- **`skip`**: the reason is on the line. If the check applies to this repo, prove it by hand. The hook can only be proven once the repo has a commit: when there is none yet, give the user the command to run after their first one.
 
 In an existing repo, also build and start the app, or run its own smoke test, and compare with step 1. `check` cannot see an app that no longer starts.
 
-Remove every defect and run `check` once more. Done when it passes again and `git status` shows only intended files.
+Done when every line is `ok` or accounted for, and `git status` shows only intended files.
 
 ## 10. Report
 
