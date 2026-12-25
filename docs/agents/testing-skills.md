@@ -19,3 +19,22 @@ Say in the pull request which cases you tried, and which you did not.
 - `node scripts/try-stack.mjs <bun|pnpm> <new folder>` builds the core from scratch with today's versions and proves it, in about a minute. It needs no agent, so it tests the configuration, not the instructions.
 - `.github/workflows/ts-stack.yml` runs it on Linux every Monday, and on pull requests that touch the skill.
 - Neither covers the Layers or an existing repo: those need an agent.
+
+## `guest-repo`
+
+`node tests/guest-repo/scenarios.mjs` plays each situation on throwaway repos with a fake GitHub. CI runs it on every pull request, on Linux and Windows.
+
+By default it predicts which instruction files Claude Code loads, from the rule in `claudeLoads` in that file. CI has only that prediction, so it stays green if Claude Code changes the rule. `--claude` starts real sessions for scenarios 1 and 2, and uses the user's quota. Add it when:
+
+- the change touches `skills/guest-repo/templates/`, or where `guest-repo.mjs` writes instruction files;
+- Claude Code is newer than the version named above `claudeLoads`. When the run passes, update that version.
+
+Put the result in the pull request, since CI cannot show it.
+
+## Measuring what Claude Code loads
+
+Run `claude -p` in a throwaway repo and ask for a fact that only the file under test states.
+
+- **Put the repo in the OS temp folder.** Claude Code deliberately ignores instruction files inside its session scratchpad, so every test there reports "not loaded".
+- **Include a control**: the same question in a repo with only a `CLAUDE.md`. If the control fails, the setup is broken and the other results mean nothing.
+- **Give each file its own fact**, so the answer shows which files loaded.

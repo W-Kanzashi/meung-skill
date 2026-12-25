@@ -1,6 +1,14 @@
 // Draws the scenario results as one self-contained HTML page. Theme variables come from T3 Code; elsewhere the fallbacks apply.
-const escape = (text) => String(text).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
-const KINDS = { project: "project file", hidden: "yours, hidden from git", visible: "visible as a change" };
+const escape = (text) =>
+  String(text).replace(
+    /[&<>"]/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char],
+  );
+const KINDS = {
+  project: "project file",
+  hidden: "yours, hidden from git",
+  visible: "visible as a change",
+};
 
 const STYLE = `
 :root { color-scheme: light dark; }
@@ -55,14 +63,28 @@ const drawView = ({ name, files, status, loads }) => `
   </dl>
 </div>`;
 
-const drawScenario = ({ number, title, expect, steps, views, checks, issues, notes, labels, pass }) => `
+const drawScenario = ({
+  number,
+  title,
+  expect,
+  steps,
+  views,
+  checks,
+  issues,
+  notes,
+  labels,
+  pass,
+}) => `
 <article>
   <span class="number">${number}</span>
   <div>
     <div class="head"><h3>${escape(title)}</h3><span class="verdict ${pass ? "pass" : "fail"}">${pass ? "✓ Works" : "✕ Fails"}</span></div>
     <p class="expect">${escape(expect)}</p>
     <ul class="steps">${steps
-      .map(({ who, text, place = "", ok, output }) => `<li><span class="who">${escape(who)}</span><span>${who === "script" || /^(git|gh) /.test(text) ? `<code>${escape(text)}</code>` : escape(text)}${escape(place)}${ok ? "" : `<br><span class="refused">Refused: ${escape(output)}</span>`}</span></li>`)
+      .map(
+        ({ who, text, place = "", ok, output }) =>
+          `<li><span class="who">${escape(who)}</span><span>${who === "script" || /^(git|gh) /.test(text) ? `<code>${escape(text)}</code>` : escape(text)}${escape(place)}${ok ? "" : `<br><span class="refused">Refused: ${escape(output)}</span>`}</span></li>`,
+      )
       .join("")}</ul>
     <div class="views">${views.map(drawView).join("")}</div>
     ${issues.map(({ repo, title: name, label }) => `<div class="issue"><strong>On GitHub</strong> (simulated), in ${escape(repo)}: “${escape(name)}”, ${label ? `label <code>${escape(label)}</code>` : "no label"}</div>`).join("")}
@@ -74,12 +96,19 @@ const drawScenario = ({ number, title, expect, steps, views, checks, issues, not
 
 export const renderReport = (results) => {
   const passed = results.filter(({ pass }) => pass).length;
-  const body = results.map((result) => `${result.group ? `<h2>${escape(result.group)}</h2>` : ""}${drawScenario(result)}`).join("");
+  const body = results
+    .map(
+      (result) =>
+        `${result.group ? `<h2>${escape(result.group)}</h2>` : ""}${drawScenario(result)}`,
+    )
+    .join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>guest-repo scenarios</title><style>${STYLE}</style></head>
 <body><main class="gr">
 <p class="tally">${passed} of ${results.length} situations work as agreed</p>
-<div class="key">${Object.entries(KINDS).map(([kind, text]) => `<span><span class="mark ${kind}"></span>${text}</span>`).join("")}</div>
+<div class="key">${Object.entries(KINDS)
+    .map(([kind, text]) => `<span><span class="mark ${kind}"></span>${text}</span>`)
+    .join("")}</div>
 ${body}
 </main></body></html>
 `;
