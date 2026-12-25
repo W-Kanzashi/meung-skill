@@ -39,7 +39,7 @@ Read `.agents/orchestrate.md`. If it does not exist, use the tables inline under
 
 An empty cell in the roles table means no model for that slot. A role cell or review-chain entry naming a model absent from the targets table counts as an empty slot.
 
-With no settings in any of these files, do every part yourself, report every non-trivial change as unreviewed, say why, and suggest `/setup-meung-skills`.
+With no settings in any of these files, do every part yourself, report every non-trivial change as unreviewed, say why, and suggest `/setup-meung-skills`, or `/guest-repo` in a repo the user does not own.
 
 To write or repair settings by hand, follow the format in [`SETTINGS.md`](SETTINGS.md).
 
