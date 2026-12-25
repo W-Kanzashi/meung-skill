@@ -16,9 +16,17 @@ _Avoid_: Origin, upstream
 A repo that installs or copies a Skill from this package.
 _Avoid_: Consumer, target repo, client
 
+**Guest repo**:
+A repo the user works in but does not own, whose other contributors must not have to notice or adapt to the user's agent workflow.
+_Avoid_: Foreign repo, external repo, third-party repo
+
 **Project settings**:
 The values an Adopting repo declares in its own `AGENTS.md` (or `.agents/` files) to fit a Skill to that repo; a Skill falls back to its documented defaults for any setting left out.
 _Avoid_: Config, overrides, parameters
+
+**Personal profile**:
+The user's own workflow defaults, kept outside any repo and applied to every Guest repo.
+_Avoid_: Global config, template, dotfiles
 
 **Setup skill**:
 The Skill that writes an Adopting repo's Project settings for the package's other Skills.

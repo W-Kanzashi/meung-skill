@@ -1,10 +1,10 @@
 # Project settings format
 
-`/setup-meung-skills` writes two pieces: a short trigger that every agent in the repo loads, and the tables, which only the orchestrator reads.
+`/setup-meung-skills` (or `/guest-repo`, in a repo the user does not own) writes two pieces: a short trigger that every agent in the repo loads, and the tables, which only the orchestrator reads.
 
 ## Trigger
 
-In `AGENTS.md` (or `CLAUDE.md`, or `CLAUDE.local.md` for a local-only setup):
+In `AGENTS.md` (or `CLAUDE.md`, or `CLAUDE.local.md` in a guest repo):
 
 ```md
 ## Subagents
